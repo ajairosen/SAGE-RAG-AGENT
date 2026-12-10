@@ -1,0 +1,13 @@
+# Secrets
+.env
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Local vector DB storage (added in Dev 2's task)
+chroma_db/
+
+# Personal notes
+notes.txt
