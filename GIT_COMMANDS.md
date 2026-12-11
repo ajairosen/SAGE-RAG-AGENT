@@ -33,4 +33,21 @@ Updated after each session.
 
 ---
 
+## Session 1 — First feature branch → PR → merge cycle (Dev 1: project setup)
+
+| Command | Use case |
+|---|---|
+| `git checkout -b <branch-name>` | Used to start Dev 1's task: `git checkout -b dev1-project-setup`. Creates and switches to a new branch so work happens in isolation from `main`. |
+| `git add <file(s)>` | Staged the new `.gitignore` and `sage/` folder before committing. |
+| `git commit -m "message"` | Saved the staged changes as a commit on the feature branch. |
+| `git push -u origin <branch-name>` | Pushed the feature branch (not `main`) to GitHub so a Pull Request could be opened from it. |
+| *(GitHub UI)* Pull Request | Not a git command, but the core workflow step: opens a review before code reaches `main`. Created from the "Compare & pull request" banner GitHub shows after a branch push. |
+| *(GitHub UI)* Merge pull request | Merges the PR's branch into `main` on GitHub itself, and (optionally) deletes the now-merged remote branch. |
+| `git checkout main` | Switched back to `main` after the PR merged, to pick up the merged changes. |
+| `git pull` | Pulled the newly merged commit from GitHub down into the local `main` branch. |
+| `git fetch --prune` | Syncs your local view of remote branches, removing references to branches that were deleted on GitHub (e.g. after a PR merge deletes the remote branch). Without `--prune`, git keeps showing a stale `remotes/origin/<branch>` that no longer exists. |
+| `git branch -d <branch-name>` | Deletes a local branch once it's merged and no longer needed — cleanup after the feature branch's remote copy is gone. |
+
+---
+
 *(Next entries will be added as we use new commands in upcoming sessions.)*
