@@ -56,6 +56,31 @@ No new commands introduced — these two tasks repeated the exact same branch �
 
 One gap noticed: after merging a PR on GitHub, clicking "Delete branch" there doesn't remove it from your local list automatically — `git fetch --prune` is what cleans up stale `remotes/origin/<branch>` references locally. If you forget to click delete on GitHub itself, the remote branch just sits there harmlessly; delete it from the GitHub UI whenever you want the branch list tidy.
 
+| Command | Use case |
+|---|---|
+| `git push origin --delete <branch-name>` | Deletes a branch on GitHub directly from the terminal, instead of using the GitHub UI's trash icon. Used to clean up `dev2-ingestion` and `dev3-llm-integration` after they'd already been merged. |
+
+---
+
+## Session 4 — Engineered merge conflict (Sprint 2: combining retrieval + generation)
+
+This session deliberately created two branches (`dev-a-retrieval-endpoint`, `dev-b-generation-endpoint`) from the *same* commit on `main`, where both edited the same part of `sage/app/main.py`. Merging the first branch was clean; merging the second produced a real conflict. Here's every command involved and why.
+
+| Command | Use case |
+|---|---|
+| `git checkout main` then `git checkout -b <branch>` (done twice, from the same starting commit) | This is *how* a conflict gets created in the first place: two branches forking from one point and editing the same lines, with neither branch aware of the other's change. Not a special command — just the ordinary way branches are made, used deliberately here. |
+| `git fetch origin` | Downloads the latest commits/refs from GitHub without touching your working files or current branch. Used here to make sure the local repo knew about Branch A's merge before attempting to merge `main` into Branch B. |
+| `git merge origin/main` (run while sitting on `dev-b-generation-endpoint`) | Merges another branch (here, the remote-tracking copy of `main`) into whatever branch you're currently on. This is the command that actually produced the conflict, because both `main` (via Branch A) and the current branch (Branch B) had changed the same lines in `sage/app/main.py`. |
+| *(manual step)* Reading conflict markers | `<<<<<<< HEAD` down to `=======` is **your current branch's version**; `=======` down to `>>>>>>> origin/main` is **the other side's version** (whatever you're merging in). Git can't know which lines should "win," so it leaves both in the file for a human to decide. Resolving a conflict means editing the file by hand to keep, combine, or rewrite the colliding sections, then deleting the marker lines themselves (`<<<<<<<`, `=======`, `>>>>>>>`). |
+| `git add <file>` (after manually resolving) | Same staging command as always, but here it has a second meaning during a merge: it also tells Git "this file's conflict is resolved." |
+| `git commit` (no `-m`) | During a merge, Git pre-fills a commit message for you (e.g. "Merge remote-tracking branch...") and opens your default text editor so you can review/edit it. Running plain `git commit` (not `git commit -m "..."`) is what triggers that editor. |
+| Vim basics: `Esc` then `:wq` then Enter | Git's default commit-message editor is Vim, which has separate "insert" (typing) and "normal" (command) modes. `Esc` ensures you're in normal mode, and `:wq` means "write (save) and quit." This is purely a Vim skill, not a git one, but it's unavoidable until you configure a different editor. |
+| `git config --global core.editor "notepad"` | One-time setting that changes which text editor git opens for commit messages — e.g. swapping Vim for Notepad, if Vim's keybindings aren't worth learning right now. |
+| `git log --oneline --graph` | Shows commit history as a visual graph: `*` is a commit, `|` is a line of history, and `\`/`/` show branches diverging or merging. A diamond shape (branch splits then rejoins) is the visual signature of "two branches forked from one point and were later reconciled" — exactly what this session's conflict looked like. |
+| `git branch -d <branch-name>` ×2, `git push origin --delete <branch-name>` ×2 | Final cleanup — same commands as Session 1/3, just run for both engineered branches once their PRs were merged. |
+
+**The actual mistake made and recovered from this session:** while resolving the conflict, a merge-tool UI (GitHub's web "Resolve conflicts" button, or a VS Code merge editor action) was clicked by accident and wiped out *both* branches' code, leaving `main.py` back at its original skeleton — while Git still correctly tracked the file as "staged, part of an unfinished merge." Nothing was lost because the merge wasn't committed yet: the fix was simply to rewrite the correct resolved content into the file again and re-stage it before running `git commit`. Lesson: **a merge conflict isn't resolved until you `git commit` the result** — anything can still be edited right up to that point.
+
 ---
 
 *(Next entries will be added as we use new commands in upcoming sessions.)*
