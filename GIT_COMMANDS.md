@@ -50,4 +50,12 @@ Updated after each session.
 
 ---
 
+## Sessions 2 & 3 — Dev 2 (ingestion) and Dev 3 (LLM) cycles
+
+No new commands introduced — these two tasks repeated the exact same branch → add → commit → push → PR → review → merge → `checkout main` → `pull` → `branch -d` cycle from Session 1. That repetition is the point: this is the everyday loop for shipping any small change, not a one-off for Dev 1's task.
+
+One gap noticed: after merging a PR on GitHub, clicking "Delete branch" there doesn't remove it from your local list automatically — `git fetch --prune` is what cleans up stale `remotes/origin/<branch>` references locally. If you forget to click delete on GitHub itself, the remote branch just sits there harmlessly; delete it from the GitHub UI whenever you want the branch list tidy.
+
+---
+
 *(Next entries will be added as we use new commands in upcoming sessions.)*
